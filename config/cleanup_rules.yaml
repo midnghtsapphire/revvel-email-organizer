@@ -1,0 +1,64 @@
+# Revvel Email Organizer — scheduled inbox cleanup rules
+# Safety exclusions in email_cleanup/safety.py always win over these rules.
+# DRY_RUN defaults to true; apply mode never permanently deletes mail.
+
+scan:
+  query: "in:inbox"
+  max_messages: 300
+  page_size: 100
+
+thresholds:
+  high_volume_min_messages: 5
+  old_unread_marketing_days: 30
+
+apply:
+  # Allowed values: archive | label | trash
+  # archive: remove INBOX and add the cleanup label
+  # label: add the cleanup label and leave the message in the inbox
+  # trash: move to Gmail Trash (recoverable; never a hard delete)
+  default_action: archive
+  label_name: "Revvel/Cleanup"
+
+# Senders that must never be cleaned up, even if they look promotional.
+allowlist_senders: []
+
+# Senders that are always cleanup candidates when they pass safety exclusions.
+blocklist_senders: []
+
+promotional:
+  gmail_labels:
+    - CATEGORY_PROMOTIONS
+    - CATEGORY_UPDATES
+  newsletter_domains:
+    - substack.com
+    - mailchimp.com
+    - constantcontact.com
+    - sendgrid.net
+    - campaignmonitor.com
+    - klaviyo.com
+    - convertkit.com
+    - beehiiv.com
+    - ghost.org
+    - buttondown.email
+    - revue.co
+    - tinyletter.com
+  subject_keywords:
+    - unsubscribe
+    - newsletter
+    - weekly digest
+    - sale
+    - "% off"
+    - promo
+    - deal of the
+    - limited time
+
+rules:
+  - name: high_volume_promotional
+    match: high_volume_promotional
+    action: archive
+  - name: old_unread_marketing
+    match: old_unread_marketing
+    action: archive
+  - name: blocklisted_senders
+    match: blocklist
+    action: trash
