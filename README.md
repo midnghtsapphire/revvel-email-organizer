@@ -44,6 +44,7 @@ Revvel introduces the **Compass Dashboard** — a revolutionary approach to emai
 ### Integrations
 - **Gmail API** — Real OAuth integration (with demo mode fallback)
 - **Stripe** — Subscription billing ($0 Free / $15 Pro / $25 Team)
+- **Scheduled email cleanup** — Weekly GitHub Actions dry-run report for high-volume promotional mail. See [EMAIL_CLEANUP_SETUP.md](./EMAIL_CLEANUP_SETUP.md).
 
 ---
 
@@ -116,6 +117,13 @@ pnpm dev
 pnpm test
 ```
 
+Python cleanup-agent tests:
+
+```bash
+python3 -m pip install -r requirements-cleanup.txt
+python3 -m pytest -q
+```
+
 ---
 
 ## Docker Deployment
@@ -153,6 +161,17 @@ docker compose down
 | `GOOGLE_CLIENT_SECRET` | Google OAuth Client Secret |
 
 > **Demo Mode:** The app runs without Google credentials. Gmail features show demo data. Set credentials to enable real Gmail integration.
+
+### Optional (scheduled Gmail cleanup)
+
+| Variable | Description |
+|----------|-------------|
+| `GMAIL_CLIENT_ID` | Google OAuth Client ID for the cleanup agent (`GOOGLE_CLIENT_ID` is accepted as a fallback) |
+| `GMAIL_CLIENT_SECRET` | Google OAuth Client Secret (`GOOGLE_CLIENT_SECRET` fallback) |
+| `GMAIL_REFRESH_TOKEN` | Offline refresh token for unattended cleanup (`GOOGLE_REFRESH_TOKEN` fallback) |
+| `DRY_RUN` | Defaults to `true`. Set `false` only to apply non-destructive cleanup actions |
+
+See [EMAIL_CLEANUP_SETUP.md](./EMAIL_CLEANUP_SETUP.md) for GitHub Actions secret names and how to trigger the first dry-run.
 
 ### Optional (Stripe Billing)
 
@@ -207,7 +226,11 @@ revvel-email-organizer/
 │   └── schema.ts
 ├── shared/                    # Shared types & constants
 ├── .github/workflows/         # CI/CD
-│   └── ci.yml
+│   ├── ci.yml
+│   └── email-cleanup.yml
+├── email_cleanup/             # Safety-first Gmail cleanup agent
+├── config/cleanup_rules.yaml  # Allowlist, blocklist, and age thresholds
+├── EMAIL_CLEANUP_SETUP.md     # Cleanup agent secrets and dry-run instructions
 ├── .env.test                  # Test environment template
 ├── .env.production            # Production environment template
 ├── AI_ATTRIBUTION.md          # AI model tracking
