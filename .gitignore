@@ -110,3 +110,10 @@ temp/
 
 # Webdev artifacts (checkpoint zips, migrations, etc.)
 .webdev/
+
+# Python email cleanup agent
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+email-cleanup-report.md
